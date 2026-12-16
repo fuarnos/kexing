@@ -26,3 +26,13 @@
 !/my-wechat-style/agents/openai.yaml
 !/my-wechat-style/references/
 !/my-wechat-style/references/style-examples.md
+
+# finetune: code only. Data, adapters and weights stay local.
+!/finetune/
+!/finetune/README.md
+!/finetune/clean.py
+!/finetune/filter_len.py
+!/finetune/train_lora.py
+!/finetune/requirements.txt
+!/finetune/progress_server.py
+!/finetune/看训练进度.cmd
