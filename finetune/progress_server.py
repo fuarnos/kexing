@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 """可幸小模型 · 训练进度本地看板
 
     python progress_server.py                # 自动找最近在写的 run
@@ -67,7 +67,7 @@ def build_state(run_dir, now=None):
         status = "not_started"
     elif done:
         status = "done"
-    elif recs and now - max(r.get("t", 0) for r in recs) < 180:
+    elif recs and now - max(r.get("t", 0) for r in recs) < 300:
         status = "running"
     else:
         status = "stalled"
@@ -79,9 +79,11 @@ def build_state(run_dir, now=None):
     last_log = logs[-1] if logs else {}
     first_log = logs[0] if logs else {}
     speed = None
-    if len(logs) >= 2 and last_log.get("t", 0) > first_log.get("t", 0):
-        ds = last_log.get("step", 0) - first_log.get("step", 0)
-        dt = last_log["t"] - first_log["t"]
+    # ETA should follow the *recent* pace, not the average since step 1
+    recent_window = logs[-21:] if len(logs) > 21 else logs
+    if len(recent_window) >= 2 and recent_window[-1].get("t", 0) > recent_window[0].get("t", 0):
+        ds = recent_window[-1].get("step", 0) - recent_window[0].get("step", 0)
+        dt = recent_window[-1]["t"] - recent_window[0]["t"]
         if ds > 0 and dt > 0:
             speed = ds / dt
 
@@ -327,7 +329,7 @@ function render(s){
   $('vEl').textContent = fmtDur(s.elapsed);
   $('hEl').textContent = hist.length ? ('第一条记录 step ' + hist[0].step) : '—';
   $('vEta').textContent = (st === 'done') ? '完成' : fmtDur(s.eta);
-  $('hEta').textContent = st === 'running' ? '按当前速度估计' : (st === 'stalled' ? '上次进度超过 3 分钟没更新' : '');
+  $('hEta').textContent = st === 'running' ? '按当前速度估计' : (st === 'stalled' ? '上次进度超过 5 分钟没更新' : '');
 
   $('chartEmpty').style.display = hist.length ? 'none' : 'block';
   drawChart(hist, s.evals || []);
