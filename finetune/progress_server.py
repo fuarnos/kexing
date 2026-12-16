@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """可幸小模型 · 训练进度本地看板
 
     python progress_server.py                # 自动找最近在写的 run
@@ -62,11 +62,14 @@ def build_state(run_dir, now=None):
     logs = [r for r in recs if r.get("kind") == "log" and isinstance(r.get("loss"), (int, float))]
     evals = [r for r in recs if r.get("kind") == "eval" and isinstance(r.get("eval_loss"), (int, float))]
     done = any(r.get("kind") == "done" for r in recs)
+    stopped = any(r.get("kind") == "stopped" for r in recs)
 
     if not meta and not recs:
         status = "not_started"
     elif done:
         status = "done"
+    elif stopped:
+        status = "stopped"
     elif recs and now - max(r.get("t", 0) for r in recs) < 300:
         status = "running"
     else:
@@ -158,7 +161,7 @@ h1{font-size:24px;margin:0 0 4px;letter-spacing:.3px;font-weight:650}
 .running{color:#34d399;border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.08)}
 .running .dot{animation:pulse 1.4s infinite}
 .done{color:#60a5fa;border-color:rgba(96,165,250,.4);background:rgba(96,165,250,.08)}
-.stalled{color:#fbbf24;border-color:rgba(251,191,36,.35);background:rgba(251,191,36,.06)}
+.stalled,.stopped{color:#fbbf24;border-color:rgba(251,191,36,.35);background:rgba(251,191,36,.06)}
 .not_started{color:var(--muted)}
 @keyframes pulse{0%{opacity:.35}50%{opacity:1}100%{opacity:.35}}
 .card{background:linear-gradient(180deg,rgba(22,30,46,.92),rgba(15,21,33,.92));border:1px solid var(--line);
@@ -270,7 +273,7 @@ function render(s){
   const st = s.status;
   const pill = $('pill');
   pill.className = 'pill ' + st;
-  const names = {running:'训练中', done:'训练完成', stalled:'没有在跑', not_started:'还没开始'};
+  const names = {running:'训练中', done:'训练完成', stalled:'没有在跑', not_started:'还没开始', stopped:'已停止'};
   $('pillText').textContent = names[st] || st;
 
   const m = s.meta || {};
@@ -329,7 +332,7 @@ function render(s){
   $('vEl').textContent = fmtDur(s.elapsed);
   $('hEl').textContent = hist.length ? ('第一条记录 step ' + hist[0].step) : '—';
   $('vEta').textContent = (st === 'done') ? '完成' : fmtDur(s.eta);
-  $('hEta').textContent = st === 'running' ? '按当前速度估计' : (st === 'stalled' ? '上次进度超过 5 分钟没更新' : '');
+  $('hEta').textContent = st === 'running' ? '按当前速度估计' : (st === 'stalled' ? '上次进度超过 5 分钟没更新' : (st === 'stopped' ? '手动停在这里' : ''));
 
   $('chartEmpty').style.display = hist.length ? 'none' : 'block';
   drawChart(hist, s.evals || []);

@@ -1,4 +1,4 @@
-# 本地小模型：QLoRA 风格微调
+﻿# 本地小模型：QLoRA 风格微调
 
 用**本人自己的**微信聊天记录，给 Qwen3-4B-Instruct-2507 做 4-bit QLoRA，学「可幸」怎么说话。
 
@@ -108,7 +108,7 @@ python progress_server.py            # 自动找最近写过进度的 run
 python progress_server.py --run runs/lora_v1 --port 8765
 ```
 
-浏览器会打开 `http://127.0.0.1:8765/`，每 2 秒抓一次 `/api/progress`。显示状态（还没开始 / 训练中 / 训练完成 / 超过 3 分钟没更新）、step / 总步数、进度条、最新 loss、滑动平均、学习率、epoch、速度、已用时间、预计剩余，以及 loss 曲线（含 eval_loss 点和最近记录表）。
+浏览器会打开 `http://127.0.0.1:8765/`，每 2 秒抓一次 `/api/progress`。显示状态（还没开始 / 训练中 / 训练完成 / 已停止 / 超过 5 分钟没更新）、step / 总步数、进度条、最新 loss、滑动平均、学习率、epoch、速度、已用时间、预计剩余，以及 loss 曲线（含 eval_loss 点和最近记录表）。
 
 数据来自 `train_lora.py` 里的 `ProgressCallback`：每写一次训练日志就往 `<run>/progress.jsonl` 追加一行，`<run>/progress_meta.json` 里是总步数、batch 等配置。不依赖额外包（只用标准库），页面也只在 `127.0.0.1` 上。
 
