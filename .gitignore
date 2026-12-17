@@ -36,3 +36,8 @@
 !/finetune/requirements.txt
 !/finetune/progress_server.py
 !/finetune/看训练进度.cmd
+!/finetune/chat_ui.py
+!/finetune/chat_app.py
+!/finetune/chat_local.py
+!/finetune/merge_lora.py
+!/finetune/打开聊天窗口.cmd

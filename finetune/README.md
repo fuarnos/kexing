@@ -1,4 +1,4 @@
-﻿# 本地小模型：QLoRA 风格微调
+# 本地小模型：QLoRA 风格微调
 
 用**本人自己的**微信聊天记录，给 Qwen3-4B-Instruct-2507 做 4-bit QLoRA，学「可幸」怎么说话。
 
@@ -112,8 +112,37 @@ python progress_server.py --run runs/lora_v1 --port 8765
 
 数据来自 `train_lora.py` 里的 `ProgressCallback`：每写一次训练日志就往 `<run>/progress.jsonl` 追加一行，`<run>/progress_meta.json` 里是总步数、batch 等配置。不依赖额外包（只用标准库），页面也只在 `127.0.0.1` 上。
 
+## 5. 本地聊天窗口：chat_app.py（桌面版）/ chat_ui.py（浏览器版）
+
+训练完（或只跑到某个 checkpoint）之后，双击 `打开聊天窗口.cmd`，或者：
+
+```bash
+python chat_app.py         # 独立 Tkinter 窗口，不需要浏览器
+```
+
+左边的「模型」列表是自动发现的：
+
+- `models/Qwen3-4B-Instruct-2507` → 基座（未微调）
+- `runs/` 下每个带 `adapter_config.json` 的目录 → 一个 QLoRA adapter，包括 `checkpoint-*`；`progress.jsonl` 里有对应 step 的 eval_loss 的话会标在卡片上，最低的那个标「推荐」
+- `models/` 下其它完整的模型目录也会列出来
+
+点一下卡片就切换：卸掉旧的，把新的按 4-bit 装进显存，通常 7–20 秒。对话支持多轮、清空、设置里改系统提示词（默认是训练时那句）和温度 / top_p / 最多 token；每个模型各自留一份对话（在内存里，关掉就没了）。全程只读本机文件，不联网。
+
+浏览器版：`python chat_ui.py`，默认 `http://127.0.0.1:8766/`，功能相同，只监听本机。不想开浏览器就用 `chat_app.py`。
+
+## 6. 合并与命令行聊天
+
+```bash
+python merge_lora.py --adapter runs/lora_v1 --out models/kexing-v1-merged
+python chat_local.py --model models/kexing-v1-merged
+python chat_local.py --adapter runs/lora_v1 --once "在吗"
+```
+
+- `merge_lora.py`：把 LoRA `merge_and_unload()` 回基座，存成独立的 bf16 模型（约 8GB）。
+- `chat_local.py`：命令行版，交互或 `--once`。
+
 ## 之后
 
-- 把 adapter `merge_and_unload()` 合回基座，转 GGUF（Q4/Q8）给 Ollama 或 llama.cpp 本地跑——这一部分还没写进仓库
+- 转 GGUF（Q4/Q8）给 Ollama 或 llama.cpp 本地跑——这一部分还没写进仓库
 - 这是**风格**微调：学的是怎么接话，不保证记得具体经历；要记事实最好另做原文检索
 - 不接微信自动回复别人
